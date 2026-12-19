@@ -66,6 +66,7 @@ class Shop2LLM_Citation_Widget
         $licenseKey = self::license_key();
         if ($licenseKey !== '') {
             $payload['license_key'] = $licenseKey;
+            $payload['site_secret'] = (string) get_option('shop_to_llm_pro_site_secret', '');
         }
         wp_remote_post(self::API_BASE . '/citation/site/register', [
             'timeout' => 5,
@@ -95,7 +96,11 @@ class Shop2LLM_Citation_Widget
 
         $licenseKey = self::license_key();
         if ($licenseKey !== '') {
-            $url = add_query_arg('license_key', rawurlencode($licenseKey), self::API_BASE . '/citation/site/results');
+            $url = add_query_arg([
+                'license_key' => rawurlencode($licenseKey),
+                'site_url' => rawurlencode(get_site_url()),
+                'site_secret' => rawurlencode((string) get_option('shop_to_llm_pro_site_secret', '')),
+            ], self::API_BASE . '/citation/site/results');
         } else {
             $siteUrl = get_site_url();
             $host = (string)(wp_parse_url($siteUrl, PHP_URL_HOST) ?: $siteUrl);

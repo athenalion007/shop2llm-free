@@ -1,5 +1,15 @@
 *** Shop2LLM Changelog ***
 
+2026-12-18 — version 1.15.3 (Compliance copy pass) — neutral honest-review wording + plugin-page-only day-30 reminder (WordPress.org Guideline 9/11 audit follow-up)
+
+* Improvement - Dashboard review asks now use neutral honest-review wording: inline ask body/CTA ("If Shop2LLM is useful to you, consider leaving an honest review on WordPress.org." / "Leave an Honest Review"), Wizard star strip replaced by a plain "Leave a review" link, and the three "Rate it ★★★★★ on WordPress.org" inline asks changed to "Leave a review on WordPress.org". Removed "5-Star", "★★★★★" and "pushes us up the directory rankings" phrasing; no incentives, no gating, trigger logic unchanged
+* Improvement - Day-30 fallback review notice (`shop_to_llm_review_fallback_notice`) is now limited to the Shop2LLM plugin page (`toplevel_page_shop2llm`) instead of Dashboard/Plugins global notices; copy neutralized to honest-review wording. Gate (max 2 lifetime, 14-day spacing, 30-day dismiss cooldown) unchanged
+* Full evidence in tests/reports/shop2llm-free-v1.15.3-pre-release-test.md
+
+2026-12-18 — version 1.15.2 (Hotfix) — Content/Store mode switch nonce fix on Free (parity with Pro 2.14.1)
+
+* Fix - The dashboard header Content/Store mode switch form (`shop_to_llm_mode`) posted without `_wpnonce`, so switching to Store failed with "The link you followed has expired"; the form now emits `wp_nonce_field('shop_to_llm_mode')` and the handler verifies it with `check_admin_referer('shop_to_llm_mode')` (nonce-less POSTs are rejected, option unchanged — CSRF hardening). Verified on local WordPress Docker (HTTP + browser automation): Content ⇄ Store toggle persists and no "link expired" appears. Full evidence in tests/reports/shop2llm-free-v1.15.2-pre-release-test.md
+
 2026-11-15 — version 1.15.1 (Pre-Release Fix Pass) — six defects caught by the mandatory §7a pre-release test suite (Plugin Check / WP-CLI smoke / browser automation), all fixed and re-verified green
 
 * Fix - Unclosed IIFE in the admin deep-link script (pre-existing since before 1.10.1): the hash handler `(function(){...}` lacked its closing `})();`, throwing `Uncaught SyntaxError: Unexpected end of input` on every wp-admin page load and silently disabling all later inline-JS event bindings (Ask AI submit, tab interactions). One closing line added; browser console now reports zero errors

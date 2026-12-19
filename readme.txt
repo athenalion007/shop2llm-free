@@ -4,7 +4,7 @@ Tags: llms, ai-visibility, chatgpt, mcp, aeo
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.15.1
+Stable tag: 1.15.3
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -173,6 +173,12 @@ Yes. Shop2LLM auto-detects SEO plugins (Yoast, Rank Math, AIOSEO, SEOPress) and 
 3. AI Traffic Monitor — crawler analytics across 81 AI bots and AI search activity
 
 == Changelog ==
+
+= 1.15.3 =
+* Improvement: review invitations now use neutral wording asking for an honest review, and appear only on the Shop2LLM plugin page
+
+= 1.15.2 =
+* Fix: the Content/Store mode switch in the dashboard header now saves reliably instead of showing "link expired"
 
 = 1.15.1 =
 * Fix: admin dashboard JavaScript error on every page load that blocked interactive buttons

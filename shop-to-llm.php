@@ -13,9 +13,8 @@
  * Plugin Name: AI Visibility & LLMs.txt Generator — GEO, AEO & MCP for ChatGPT, Claude, Gemini & Perplexity
  * Plugin URI:  https://shop2llm.com/
  * Description: AI Search Visibility & GEO for WordPress — make your site discoverable by ChatGPT, Claude, Gemini, Perplexity & AI search engines. AI visibility score, llms.txt, MCP server, AI crawler tracking, and AI SEO schema in 2 clicks.
- * Version: 1.15.1
+ * Version: 1.15.3
  * Author:      FinCore
- * Update URI: https://api.shop2llm.com/fincore/v1/free-plugin/info
  * Author URI:  https://shop2llm.com/
  * License:     GPL-2.0+
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -35,7 +34,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SHOP_TO_LLM_VERSION', '1.15.1');
+define('SHOP_TO_LLM_VERSION', '1.15.3');
 define('SHOP_TO_LLM_DIR', plugin_dir_path(__FILE__));
 define('SHOP_TO_LLM_URL', plugin_dir_url(__FILE__));
 
@@ -634,7 +633,7 @@ function shop_to_llm_review_url(): string
 /**
  * Shared inline ask markup for in-dashboard value moments (M2). Visuals are
  * the exact v1.3.2–1.5.4 review-card identity (indigo gradient, ⭐ heading,
- * ★ Leave a 5-Star Review + Maybe later buttons) — deliberately unchanged in
+ * Leave an Honest Review + Maybe later buttons) — deliberately unchanged in
  * 1.5.6; only the trigger/gate logic is new. Both buttons and the ✕ post to
  * the shop2llm_dismiss_review_card AJAX action (30-day re-ask cooldown).
  */
@@ -647,10 +646,10 @@ function shop_to_llm_review_ask_html(string $id): string
     $title = esc_html__('Enjoying Shop2LLM?', 'shop2llm');
     $body = sprintf(
         /* translators: %s: first AI crawler platform that visited the site */
-        esc_html__('%s has already discovered your site. If Shop2LLM is helping you show up in AI search, a quick 5-star review on WordPress.org helps other site owners find it — and pushes us up the directory rankings.', 'shop2llm'),
+        esc_html__('%s has already discovered your site. If Shop2LLM is useful to you, consider leaving an honest review on WordPress.org.', 'shop2llm'),
         '<strong>' . $crawlerPlatform . '</strong>'
     );
-    $cta = esc_html__('★ Leave a 5-Star Review', 'shop2llm');
+    $cta = esc_html__('Leave an Honest Review', 'shop2llm');
     $later = esc_html__('Maybe later', 'shop2llm');
     $dismissTitle = esc_attr__("Dismiss — we'll check back in 30 days", 'shop2llm');
     $html = '<div class="stl-review-ask" id="' . esc_attr($id) . '" style="background:linear-gradient(135deg,#f5f3ff 0%,#ede9fe 100%);border:1px solid #c4b5fd;border-radius:8px;margin:0 0 12px;padding:12px 14px;position:relative">'
@@ -691,15 +690,16 @@ function shop_to_llm_connect_review_ask(): bool
 /**
  * M3 — day-30 fallback: catches admins who never hit the M1/M2 value
  * moments. Fires at most twice per site (shared gate), 30 days after
- * activation (or first admin visit), on WP-native surfaces only.
+ * activation (or first admin visit), on the Shop2LLM plugin page only.
  */
 function shop_to_llm_review_fallback_notice(): void
 {
     if (!shop_to_llm_review_gate()) {
         return;
     }
-    // WP-native surfaces only (Dashboard/Plugins) — same policy as v1.5.4
-    if (!shop_to_llm_is_global_notice_screen()) {
+    // v1.15.3: keep the reminder on the Shop2LLM plugin page only (no global notices)
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->id !== 'toplevel_page_shop2llm') {
         return;
     }
     $summary = get_option('shop2llm_behavior_summary', []);
@@ -724,7 +724,7 @@ function shop_to_llm_review_fallback_notice(): void
     <div class="notice notice-info" style="border-left-color:#6366f1">
         <p style="font-size:13px">
             <strong><?php echo esc_html__('Shop2LLM has been live on your site for 30 days.', 'shop2llm'); ?></strong>
-            <?php echo esc_html__('If AI assistants are discovering your content, a short review helps other merchants find the plugin.', 'shop2llm'); ?><br>
+            <?php echo esc_html__('If Shop2LLM is useful to you, consider leaving an honest review on WordPress.org.', 'shop2llm'); ?><br>
             <a href="<?php echo esc_url(shop_to_llm_review_url()); ?>" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:4px 12px;background:#6366f1;color:#fff;border-radius:4px;text-decoration:none;font-weight:600;font-size:11px">
                 <?php echo wp_kses(shop_to_llm_icon('star'), shop_to_llm_allowed_svg()); ?> <?php echo esc_html__('Leave a Review on WP.org', 'shop2llm'); ?>
             </a>
@@ -1512,13 +1512,7 @@ function shop_to_llm_render_onboarding_wizard(
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
             <h2 style="color:<?php echo esc_attr($wizardTheme['accentDark']); ?>;margin:0;display:flex;align-items:center;gap:6px">
                 <?php $lReviewUrl = 'https://wordpress.org/support/plugin/shop2llm/reviews/#new-post'; ?>
-                <span style="display:inline-flex;flex-direction:row-reverse;gap:2px" title="<?php echo esc_attr__('Rate us on WordPress.org', 'shop2llm'); ?>">
-                    <?php for ($i = 5; $i >= 1; $i--) : ?>
-                    <a href="<?php echo esc_url($lReviewUrl); ?>" target="_blank" style="font-size:16px;text-decoration:none;color:#94a3b8;transition:color 0.15s;line-height:1"
-                       onmouseover="for(var s=this.parentElement.children,i=0;i<s.length;i++)s[i].style.color=i>=5-<?php echo (int)$i; ?>?'#eab308':'#94a3b8'"
-                       onmouseout="for(var s=this.parentElement.children,i=0;i<s.length;i++)s[i].style.color='#94a3b8'">★</a>
-                    <?php endfor; ?>
-                </span>
+                <a href="<?php echo esc_url($lReviewUrl); ?>" target="_blank" rel="noopener" style="font-size:11px;font-weight:500;color:#64748b;text-decoration:none;white-space:nowrap" title="<?php echo esc_attr__('Leave a review on WordPress.org', 'shop2llm'); ?>"><?php echo esc_html__('Leave a review', 'shop2llm'); ?></a>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 <?php echo esc_html__('Wizard', 'shop2llm'); ?>
             </h2>
@@ -1714,8 +1708,11 @@ function shop_to_llm_render_settings(): void
     $mcpEndpoint = shop_to_llm_mcp_endpoint_url();
 
     // Handle mode toggle (mirrors Pro)
-    if (isset($_POST['shop_to_llm_mode']) && in_array($_POST['shop_to_llm_mode'], ['content', 'commerce'], true)) {
-        update_option('shop_to_llm_site_mode', sanitize_text_field(wp_unslash($_POST['shop_to_llm_mode'])));
+    if (isset($_POST['shop_to_llm_mode'])) {
+        check_admin_referer('shop_to_llm_mode');
+        if (in_array($_POST['shop_to_llm_mode'], ['content', 'commerce'], true)) {
+            update_option('shop_to_llm_site_mode', sanitize_text_field(wp_unslash($_POST['shop_to_llm_mode'])));
+        }
     }
     $siteMode = get_option('shop_to_llm_site_mode', '');
     if ($siteMode === '') {
@@ -1752,6 +1749,7 @@ function shop_to_llm_render_settings(): void
                 <p style="font-size:13px;color:#64748b;margin:4px 0 0;line-height:1.4"><?php echo $effectiveWCMode ? esc_html__('Make your entire site visible to ChatGPT and AI search — products, posts and pages.', 'shop2llm') : esc_html__('Make your entire site visible to ChatGPT and AI search — posts, pages and media.', 'shop2llm'); ?></p>
             </div>
             <form method="post" style="display:flex;align-items:center;gap:4px;background:#f8fafc;padding:4px;border-radius:8px;border:1px solid #e2e8f0;margin-right:8px">
+                <?php wp_nonce_field('shop_to_llm_mode'); ?>
                 <label style="font-size:11px;color:#64748b;white-space:nowrap;padding:0 3px;cursor:pointer">
                     <input type="radio" name="shop_to_llm_mode" value="content" <?php checked($siteMode, 'content'); ?> onchange="this.form.submit()" />
                     <?php echo esc_html__('Content', 'shop2llm'); ?>
@@ -1979,7 +1977,7 @@ function shop_to_llm_render_settings(): void
                             html += '<div style="margin-bottom:10px;padding:8px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:12px;font-weight:600;color:#166534">✓ ' + <?php echo wp_json_encode(__('AI can see your store — you are all set!', 'shop2llm')); ?> + '</div>';
                         }
                         if (data.review_ask) {
-                            html += '<div style="margin-bottom:10px;padding:8px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e">⭐ ' + <?php echo wp_json_encode(__('Enjoying Shop2LLM?', 'shop2llm')); ?> + ' <a href="https://wordpress.org/support/plugin/shop2llm/reviews/#new-post" target="_blank" rel="noopener" style="color:#d97706;text-decoration:underline;font-weight:600">' + <?php echo wp_json_encode(__('Rate it ★★★★★ on WordPress.org', 'shop2llm')); ?> + '</a></div>';
+                            html += '<div style="margin-bottom:10px;padding:8px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e">⭐ ' + <?php echo wp_json_encode(__('Enjoying Shop2LLM?', 'shop2llm')); ?> + ' <a href="https://wordpress.org/support/plugin/shop2llm/reviews/#new-post" target="_blank" rel="noopener" style="color:#d97706;text-decoration:underline;font-weight:600">' + <?php echo wp_json_encode(__('Leave a review on WordPress.org', 'shop2llm')); ?> + '</a></div>';
                         }
 
                         if (aiReply) {
@@ -3270,7 +3268,7 @@ function shop_to_llm_render_settings(): void
                             if (ok && res.data.review_ask && status) {
                                 var rowEl = status.closest('.stl-row');
                                 if (rowEl && !document.getElementById('s2ll-mcp-review')) {
-                                    rowEl.insertAdjacentHTML('afterend', '<div id="s2ll-mcp-review" style="margin-top:10px;padding:8px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e">⭐ ' + <?php echo wp_json_encode(__('Enjoying Shop2LLM?', 'shop2llm')); ?> + ' <a href="https://wordpress.org/support/plugin/shop2llm/reviews/#new-post" target="_blank" rel="noopener" style="color:#d97706;text-decoration:underline;font-weight:600">' + <?php echo wp_json_encode(__('Rate it ★★★★★ on WordPress.org', 'shop2llm')); ?> + '</a></div>');
+                                    rowEl.insertAdjacentHTML('afterend', '<div id="s2ll-mcp-review" style="margin-top:10px;padding:8px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e">⭐ ' + <?php echo wp_json_encode(__('Enjoying Shop2LLM?', 'shop2llm')); ?> + ' <a href="https://wordpress.org/support/plugin/shop2llm/reviews/#new-post" target="_blank" rel="noopener" style="color:#d97706;text-decoration:underline;font-weight:600">' + <?php echo wp_json_encode(__('Leave a review on WordPress.org', 'shop2llm')); ?> + '</a></div>');
                                 }
                             }
                         })
@@ -4187,7 +4185,7 @@ function shop_to_llm_render_settings(): void
                             if (ok && res.data.review_ask) {
                                 var box = document.getElementById('s2ll-settings-review');
                                 if (box && !box.innerHTML) {
-                                    box.innerHTML = '<div style="padding:8px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e">⭐ ' + <?php echo wp_json_encode(__('Enjoying Shop2LLM?', 'shop2llm')); ?> + ' <a href="https://wordpress.org/support/plugin/shop2llm/reviews/#new-post" target="_blank" rel="noopener" style="color:#d97706;text-decoration:underline;font-weight:600">' + <?php echo wp_json_encode(__('Rate it ★★★★★ on WordPress.org', 'shop2llm')); ?> + '</a></div>';
+                                    box.innerHTML = '<div style="padding:8px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e">⭐ ' + <?php echo wp_json_encode(__('Enjoying Shop2LLM?', 'shop2llm')); ?> + ' <a href="https://wordpress.org/support/plugin/shop2llm/reviews/#new-post" target="_blank" rel="noopener" style="color:#d97706;text-decoration:underline;font-weight:600">' + <?php echo wp_json_encode(__('Leave a review on WordPress.org', 'shop2llm')); ?> + '</a></div>';
                                 }
                             }
                         })
