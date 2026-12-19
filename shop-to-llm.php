@@ -15,6 +15,7 @@
  * Description: AI Search Visibility & GEO for WordPress — make your site discoverable by ChatGPT, Claude, Gemini, Perplexity & AI search engines. AI visibility score, llms.txt, MCP server, AI crawler tracking, and AI SEO schema in 2 clicks.
  * Version: 1.15.3
  * Author:      FinCore
+ * Update URI: https://api.shop2llm.com/fincore/v1/free-plugin/info
  * Author URI:  https://shop2llm.com/
  * License:     GPL-2.0+
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
